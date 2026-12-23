@@ -188,7 +188,7 @@ export function createBackend(env: Environment = process.env) {
     return {
       connected: Boolean(active), version: active?.version || null, root: active?.root || null,
       message: active ? null : message || MISSING,
-      projects: active?.hub.list().map(projectSummary) || [],
+      projects: summary ? [] : active?.hub.list().map(projectSummary) || [],
       events: summary ? [] : events, stats: activityStats(events), updatedAt: new Date().toISOString(), retainedLimit: RETAINED,
     };
   }

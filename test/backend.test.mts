@@ -336,6 +336,7 @@ test("snapshots keep the 0.11.0 project fields and the picker hides missing proj
   const backend = createBackend({ ...env, PASEO_CONCISE_ROOT: join(root, "installed") });
   t.after(backend.close);
   const { projects } = await backend.getSnapshot();
+  assert.deepEqual((await backend.getSnapshot({ summary: true })).projects, []);
   assert.deepEqual(projects.map(({ key, missing, repo: value }) => [key, missing, value?.worktree ?? value?.name ?? value]), [["a", false, "app"], ["b", true, "fix-bug"], ["c", false, null], ["d", false, null]]);
   assert.deepEqual(projects.map(projectLabel), ["app", "fix-bug (worktree) (missing)", "notes", "docs"]);
   assert.deepEqual(projectGroups(visibleProjects(projects, false, "")).map(({ label, projects: items }) => [label, items.map(({ key }) => key)]), [["app", ["a"]], ["No git repository", ["c", "d"]]]);
