@@ -76,7 +76,7 @@ function ConciseAgentContent({ theme, workspaceId, agentId, onOpenDetails }: Ext
   const [notice, setNotice] = useState("");
   const cwd = useWorkspace(workspaceId, (workspace) => workspace.directory);
   const provider = useAgent(agentId, (agent) => agent.provider) ?? "";
-  const activity = useQuery({ queryKey: ["concise", "snapshot", cwd], queryFn: () => fetchSnapshot({ cwd: cwd! }), enabled: Boolean(cwd), refetchInterval: 3000, retry: 1 });
+  const activity = useQuery({ queryKey: ["concise", "snapshot", cwd], queryFn: () => fetchSnapshot({ cwd: cwd!, projects: false }), enabled: Boolean(cwd), refetchInterval: 3000, retry: 1 });
   const config = useQuery({ queryKey: ["concise", "configuration", cwd], queryFn: () => read({ cwd: cwd! }), enabled: Boolean(cwd), refetchInterval: 3000, retry: 1 });
   const bypassed = config.data?.effective.softFail === true;
   const unrecorded = at(config.data?.effective, "monitor.persist") === false;

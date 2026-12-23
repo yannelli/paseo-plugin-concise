@@ -33,8 +33,9 @@ export const StatsSchema = z.object({
 });
 export type ActivityStats = z.infer<typeof StatsSchema>;
 export const snapshot = defineRpc({
-  // summary leaves out events and projects, which run to megabytes; stats still cover the whole retained window.
-  name: "concise.snapshot", input: z.object({ cwd: z.string().optional(), summary: z.boolean().optional() }),
+  // summary leaves out events; stats still cover the whole retained window.
+  // projects defaults to the opposite of summary. The list can run to megabytes, so frequent polls pass false.
+  name: "concise.snapshot", input: z.object({ cwd: z.string().optional(), summary: z.boolean().optional(), projects: z.boolean().optional() }),
   output: z.object({
     connected: z.boolean(), version: z.string().nullable(), root: z.string().nullable(),
     message: z.string().nullable(), projects: z.array(ProjectSchema), events: z.array(EventSchema),
