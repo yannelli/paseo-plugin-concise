@@ -22,7 +22,8 @@ The screen and the sidebar item both use the id `main`, which the deprecated sid
 
 ## How the plugin uses them
 
-- The sidebar row shows the rejected and flagged count across all projects, as the composer pill does for one workspace. It polls `concise.snapshot` with `summary: true` every 10 seconds. A summary snapshot leaves out the events and keeps the stats of the whole retained window. The pill uses the same flag every 3 seconds.
+- The sidebar row shows the rejected and flagged count across all projects, as the composer pill does for one workspace. It polls `concise.snapshot` with `summary: true` every 10 seconds. A summary snapshot leaves out the events and the project list and keeps the stats of the whole retained window. The pill uses the same flag every 3 seconds.
+- The project list can hold thousands of entries, so the panel (every 2 seconds) and the popover (every 3 seconds) poll with `projects: false`. The panel's project picker loads the list on its own once a minute, so a new project can take up to a minute to appear.
 - The workspace panel calls `tab.setModified` while the selected project has unsaved configuration drafts, so Paseo shows the unsaved dot and asks before the tab closes.
 - The Plugin tab shows a toast when a background install or remove finishes.
 

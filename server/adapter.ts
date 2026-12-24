@@ -179,7 +179,7 @@ export function createBackend(env: Environment = process.env) {
     return { ...state, environment: visibleEnvironment(state.environment) };
   }
 
-  async function getSnapshot({ cwd, summary }: { cwd?: string; summary?: boolean } = {}) {
+  async function getSnapshot({ cwd, summary, projects = !summary }: { cwd?: string; summary?: boolean; projects?: boolean } = {}) {
     const selected = cwd ? await target(cwd) : undefined;
     let message: string | null = null;
     let active: Runtime | null = null;
@@ -188,7 +188,7 @@ export function createBackend(env: Environment = process.env) {
     return {
       connected: Boolean(active), version: active?.version || null, root: active?.root || null,
       message: active ? null : message || MISSING,
-      projects: active?.hub.list().map(projectSummary) || [],
+      projects: projects ? active?.hub.list().map(projectSummary) || [] : [],
       events: summary ? [] : events, stats: activityStats(events), updatedAt: new Date().toISOString(), retainedLimit: RETAINED,
     };
   }

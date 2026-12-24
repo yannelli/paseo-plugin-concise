@@ -34,13 +34,16 @@ function Dashboard({ theme, layout, cwd, panelTab }: Props) {
   const [width, setWidth] = useState<number | null>(null);
   const [paused, setPaused] = useState<Awaited<ReturnType<typeof fetchSnapshot>> | null>(null);
   const compact = layout.compact || (width !== null && width < 560);
-  const query = useQuery({ queryKey: ["concise", "snapshot", selected], queryFn: () => fetchSnapshot(selected ? { cwd: selected } : {}),
+  const query = useQuery({ queryKey: ["concise", "snapshot", selected], queryFn: () => fetchSnapshot({ ...(selected ? { cwd: selected } : {}), projects: false }),
     refetchInterval: paused ? false : 2000, retry: 1 });
   const data = paused ?? query.data;
-  const project = data?.projects.find((item) => item.cwd === selected);
+  const list = useQuery({ queryKey: ["concise", "projects"], queryFn: () => fetchSnapshot({ summary: true, projects: true }),
+    enabled: !cwd && Boolean(query.data?.connected), refetchInterval: 60_000, staleTime: 60_000, retry: 1 });
+  const projects = list.data?.projects ?? [];
+  const project = projects.find((item) => item.cwd === selected);
   const name = selected ? project?.name ?? selected.split("/").filter(Boolean).pop() : "All projects";
-  const missing = data?.projects.filter((item) => item.missing).length ?? 0;
-  const groups = projectGroups(visibleProjects(data?.projects ?? [], showMissing, selected));
+  const missing = projects.filter((item) => item.missing).length;
+  const groups = projectGroups(visibleProjects(projects, showMissing, selected));
   const choose = (value: string) => { setSelected(value); setPaused(null); setProjectsOpen(false); };
   const open = (value: string) => { setTab(value); setVisited((current) => current.includes(value) ? current : [...current, value]); };
   const unsaved = hasUnsaved(drafts, selected);
@@ -76,6 +79,8 @@ function Dashboard({ theme, layout, cwd, panelTab }: Props) {
             {!!item.cwd && <Text numberOfLines={1} style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>{item.cwd}</Text>}
           </Pressable>)}
         </View>)}
+        {list.isLoading && <Label theme={theme} muted size={11}>Loading projects…</Label>}
+        {!list.data && list.isError && <Label theme={theme} muted size={11}>Projects unavailable.</Label>}
         {missing > 0 && <Button theme={theme} label={`${showMissing ? "Hide" : "Show"} ${missing} missing`} onPress={() => setShowMissing(!showMissing)} />}
       </Card>}
     </View>

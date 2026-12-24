@@ -154,6 +154,8 @@ test("be-concise 0.16.0 and newer load configuration from tools", async (t) => {
   assert.equal(snap.connected, true);
   assert.equal(snap.version, "0.16.4");
   assert.equal(snap.events.length, 1);
+  assert.equal((await backend.getSnapshot({ projects: false })).events.length, 1);
+  assert.deepEqual((await backend.getSnapshot({ summary: true, projects: true })).events, []);
   const summary = await backend.getSnapshot({ summary: true });
   assert.deepEqual([summary.events.length, summary.stats.total, summary.stats.decisions], [0, 1, [{ name: "deny", count: 1 }]]);
 });
@@ -336,6 +338,9 @@ test("snapshots keep the 0.11.0 project fields and the picker hides missing proj
   const backend = createBackend({ ...env, PASEO_CONCISE_ROOT: join(root, "installed") });
   t.after(backend.close);
   const { projects } = await backend.getSnapshot();
+  assert.deepEqual((await backend.getSnapshot({ summary: true })).projects, []);
+  assert.deepEqual((await backend.getSnapshot({ projects: false })).projects, []);
+  assert.deepEqual((await backend.getSnapshot({ summary: true, projects: true })).projects, projects);
   assert.deepEqual(projects.map(({ key, missing, repo: value }) => [key, missing, value?.worktree ?? value?.name ?? value]), [["a", false, "app"], ["b", true, "fix-bug"], ["c", false, null], ["d", false, null]]);
   assert.deepEqual(projects.map(projectLabel), ["app", "fix-bug (worktree) (missing)", "notes", "docs"]);
   assert.deepEqual(projectGroups(visibleProjects(projects, false, "")).map(({ label, projects: items }) => [label, items.map(({ key }) => key)]), [["app", ["a"]], ["No git repository", ["c", "d"]]]);
