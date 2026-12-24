@@ -1,6 +1,6 @@
 {
   "name": "@yannelli/paseo-be-concise",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Live be-concise activity, configuration, and hook previews inside Paseo",
   "license": "MIT",
   "type": "module",
