@@ -79,7 +79,8 @@ function Dashboard({ theme, layout, cwd, panelTab }: Props) {
             {!!item.cwd && <Text numberOfLines={1} style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>{item.cwd}</Text>}
           </Pressable>)}
         </View>)}
-        {!list.data && <Label theme={theme} muted size={11}>{list.isError ? `Projects unavailable: ${list.error.message}` : "Loading projects…"}</Label>}
+        {list.isLoading && <Label theme={theme} muted size={11}>Loading projects…</Label>}
+        {!list.data && list.isError && <Label theme={theme} muted size={11}>Projects unavailable.</Label>}
         {missing > 0 && <Button theme={theme} label={`${showMissing ? "Hide" : "Show"} ${missing} missing`} onPress={() => setShowMissing(!showMissing)} />}
       </Card>}
     </View>
